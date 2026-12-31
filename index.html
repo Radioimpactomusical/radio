@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Radio Impacto Musical | En Vivo</title>
     <!-- Preconexión y resolución DNS para acelerar la conexión al streaming -->
-    <link rel="preconnect" href="https://streaming.viphosting.cl">
-    <link rel="dns-prefetch" href="https://streaming.viphosting.cl">
+    <link rel="preconnect" href="https://sp002.servidoresph.com">
+    <link rel="dns-prefetch" href="https://sp002.servidoresph.com">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Poppins e Inter -->
@@ -429,7 +429,7 @@
     <!-- ==================== BARRA FIJA INFERIOR (REPRODUCTOR MINIMALISTA) ==================== -->
     <div class="fixed bottom-0 inset-x-0 z-40 bg-gradient-to-r from-purple-700 via-pink-600 to-orange-500 text-white shadow-[0_-4px_20px_rgba(0,0,0,0.18)] border-t border-white/20">
         <!-- Audio sin atributo crossorigin y sin parámetros extra -->
-        <audio id="radioStream" preload="none" src="https://streaming.viphosting.cl/8016/stream" playsinline></audio>
+        <audio id="radioStream" preload="none" src="https://sp002.servidoresph.com:8048/stream" playsinline></audio>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <!-- Izquierda: Play/Pause + Estado/Ecualizador -->
@@ -457,7 +457,7 @@
                             Reintentar
                         </button>
                         <!-- Enlace discreto al stream directo -->
-                        <a id="directStreamLink" href="https://streaming.viphosting.cl/8016/stream" target="_blank" rel="noopener" class="hidden sm:inline text-[10px] font-semibold underline text-white/95 hover:text-yellow-200">
+                        <a id="directStreamLink" href="https://sp002.servidoresph.com:8048/stream" target="_blank" rel="noopener" class="hidden sm:inline text-[10px] font-semibold underline text-white/95 hover:text-yellow-200">
                             Abrir audio directo
                         </a>
                     </div>
@@ -479,7 +479,7 @@
 
     <script>
         // ---------- 1. REPRODUCTOR DE STREAMING ----------
-        const STREAM_URL = 'https://streaming.viphosting.cl/8016/stream';
+        const STREAM_URL = 'https://sp002.servidoresph.com:8048/stream';
         const audio = document.getElementById('radioStream');
         const barPlayIcon = document.getElementById('barPlayIcon');
         const heroPlayIcon = document.getElementById('heroPlayIcon');
