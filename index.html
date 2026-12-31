@@ -504,7 +504,8 @@
         let retryAttempts = 0;
         let hasErrorOrTimeout = false;
         const MAX_AUTO_RETRIES = 3;
-        const CONNECT_TIMEOUT_MS = 6000;
+        const CONNECT_TIMEOUT_MS = 15000;
+        let attemptId = 0;
         let lastVolume = 0.85;
         audio.volume = lastVolume;
 
@@ -628,12 +629,14 @@
                     if (isUserPlaying) startPlayback(true);
                 }, delayMs);
             } else {
+                isUserPlaying = false;
                 setPlayerUI('error', reasonText || 'Stream no disponible');
             }
         }
 
-        function startPlayback(forceFresh = false) {
+        function startPlayback() {
             clearConnectTimers();
+            const myAttempt = ++attemptId;
             isUserPlaying = true;
             isLiveConfirmed = false;
             setPlayerUI('connecting');
@@ -643,37 +646,24 @@
             audio.volume = currentVol > 0 ? currentVol : lastVolume;
             audio.muted = false;
 
-            // Solo llamar a audio.load() al reintentar o tras un error/timeout real
-            if (forceFresh) {
-                audio.pause();
-                audio.src = STREAM_URL;
-                audio.load();
-                hasErrorOrTimeout = false;
-            }
+            // Siempre una conexión nueva: así entra directo al vivo
+            audio.src = STREAM_URL;
+            audio.load();
 
-            try {
-                const promise = audio.play();
-                if (promise && typeof promise.catch === 'function') {
-                    promise.catch((err) => {
-                        if (!isUserPlaying) return;
-                        if (err && err.name === 'NotAllowedError') {
-                            clearConnectTimers();
-                            isUserPlaying = false;
-                            setPlayerUI('error', 'Bloqueado por navegador');
-                            return;
-                        }
-                        scheduleBackoffRetry('Error de red');
-                    });
+            audio.play().catch((err) => {
+                // Ignora errores de intentos anteriores o cancelados
+                if (myAttempt !== attemptId || !isUserPlaying || err.name === 'AbortError') return;
+                if (err.name === 'NotAllowedError') {
+                    clearConnectTimers();
+                    isUserPlaying = false;
+                    setPlayerUI('error', 'Bloqueado por navegador');
+                    return;
                 }
-            } catch (err) {
                 scheduleBackoffRetry('Error de red');
-            }
+            });
 
-            // Timeout de 6 segundos
             retryTimer = setTimeout(() => {
-                if (isUserPlaying && !isLiveConfirmed) {
-                    scheduleBackoffRetry('Tiempo agotado');
-                }
+                if (isUserPlaying && !isLiveConfirmed) scheduleBackoffRetry('Tiempo agotado');
             }, CONNECT_TIMEOUT_MS);
         }
 
@@ -710,12 +700,6 @@
             if (isUserPlaying && !isLiveConfirmed) {
                 setPlayerUI('connecting');
                 if (!connectInterval) startConnectCounter();
-            }
-        });
-
-        audio.addEventListener('stalled', () => {
-            if (isUserPlaying && !isLiveConfirmed) {
-                scheduleBackoffRetry('Tiempo agotado');
             }
         });
 
