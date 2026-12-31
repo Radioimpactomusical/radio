@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radio Impacto Musical | En Vivo</title>
+    <!-- Preconexión y resolución DNS para acelerar la conexión al streaming -->
+    <link rel="preconnect" href="https://streaming.viphosting.cl">
+    <link rel="dns-prefetch" href="https://streaming.viphosting.cl">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins e Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Poppins', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ecualizador animado del reproductor */
+        .eq-bar {
+            width: 3px;
+            border-radius: 9999px;
+            animation: eq 0.9s ease-in-out infinite;
+        }
+        .eq-bar:nth-child(1) { height: 8px; animation-delay: 0.1s; }
+        .eq-bar:nth-child(2) { height: 15px; animation-delay: 0.3s; }
+        .eq-bar:nth-child(3) { height: 10px; animation-delay: 0.2s; }
+        .eq-bar:nth-child(4) { height: 16px; animation-delay: 0.4s; }
+
+        .paused .eq-bar {
+            animation-play-state: paused;
+            height: 4px !important;
+        }
+
+        @keyframes eq {
+            0%, 100% { transform: scaleY(0.35); }
+            50% { transform: scaleY(1); }
+        }
+
+        /* Estilo personalizado del control de volumen */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: rgba(255, 255, 255, 0.35);
+            height: 5px;
+            border-radius: 9999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -4.5px;
+            background-color: #ffffff;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Gradiente vibrante para el Hero */
+        .hero-gradient {
+            background: linear-gradient(135deg, #f97316 0%, #ec4899 45%, #8b5cf6 100%);
+        }
+
+        /* Título limpio y estático en la barra superior (sin degradados animados, sombras 3D ni pseudo-elementos) */
+        .nav-brand-title {
+            color: #0f172a;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+        }
+
+        /* Efecto editorial limpio para el título principal en el Hero */
+        .hero-impacto-title {
+            position: relative;
+            display: inline-block;
+            font-size: clamp(3rem, 8.5vw, 6.75rem);
+            line-height: 0.98;
+            letter-spacing: -0.03em;
+            margin-top: 0.4rem;
+            padding-bottom: 0.14em;
+            background-image: linear-gradient(
+                105deg,
+                #fffbeb 0%,
+                #fde68a 24%,
+                #ffffff 50%,
+                #fbcfe8 76%,
+                #fffbeb 100%
+            );
+            background-size: 220% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+            animation: heroInkWave 9s ease-in-out infinite;
+            transition: transform 0.35s ease, letter-spacing 0.35s ease;
+        }
+
+        .hero-impacto-title::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0.02em;
+            height: 6px;
+            border-radius: 9999px;
+            background: linear-gradient(
+                90deg,
+                rgba(254, 240, 138, 0.25) 0%,
+                rgba(255, 255, 255, 0.95) 50%,
+                rgba(165, 243, 252, 0.35) 100%
+            );
+            transform: scaleX(0.45);
+            transform-origin: left center;
+            opacity: 0.85;
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+        }
+
+        .hero-impacto-title:hover {
+            transform: translateY(-2px);
+            letter-spacing: -0.02em;
+        }
+
+        .hero-impacto-title:hover::after {
+            transform: scaleX(1);
+            opacity: 1;
+        }
+
+        .hero-impacto-title.is-live-beat {
+            animation: heroInkWave 5.5s ease-in-out infinite, heroSoftBeat 1.2s ease-in-out infinite;
+        }
+
+        .hero-impacto-title.is-live-beat::after {
+            transform: scaleX(1);
+            animation: heroUnderlineGlow 1.6s ease-in-out infinite;
+        }
+
+        @keyframes heroInkWave {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes heroSoftBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes heroUnderlineGlow {
+            0%, 100% { opacity: 0.72; }
+            50% { opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-impacto-title,
+            .hero-impacto-title::after,
+            .hero-impacto-title.is-live-beat,
+            .hero-impacto-title.is-live-beat::after {
+                animation: none !important;
+                transition: none !important;
+                transform: none !important;
+            }
+            .hero-impacto-title::after {
+                transform: scaleX(1);
+                opacity: 0.75;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased pb-24">
+
+    <!-- ==================== NAVEGACIÓN SUPERIOR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-pink-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo -->
+                <a href="#inicio" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-orange-500 via-pink-500 to-purple-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-radio text-lg"></i>
+                    </div>
+                    <div class="flex flex-col leading-none">
+                        <span class="nav-brand-title font-display font-extrabold text-xl md:text-2xl">
+                            Impacto Musical
+                        </span>
+                        <span class="text-[10px] font-semibold tracking-widest text-slate-400 uppercase mt-0.5">
+                            La radio que vibra contigo
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Enlaces Escritorio -->
+                <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+                    <a href="#inicio" class="px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-pink-600 hover:bg-pink-50 transition-colors">Inicio</a>
+                    <a href="#noticias" class="px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-pink-600 hover:bg-pink-50 transition-colors">Noticias</a>
+                    <a href="#tiempo" class="px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-cyan-600 hover:bg-cyan-50 transition-colors">El Tiempo</a>
+                    <a href="#horoscopo" class="px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-purple-600 hover:bg-purple-50 transition-colors">Horóscopo</a>
+                </nav>
+
+                <!-- Botón Escuchar y Menú Móvil -->
+                <div class="flex items-center gap-3">
+                    <button onclick="togglePlay()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 text-white text-sm font-semibold shadow-md hover:shadow-lg hover:scale-105 transition-all">
+                        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                        <span id="navBtnText">Escuchar Vivo</span>
+                    </button>
+                    <button id="mobileMenuBtn" aria-label="Abrir menú" class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Desplegable Móvil -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <a href="#inicio" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-pink-50 hover:text-pink-600">Inicio</a>
+            <a href="#noticias" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-pink-50 hover:text-pink-600">Noticias Musicales</a>
+            <a href="#tiempo" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-cyan-50 hover:text-cyan-600">El Tiempo en Chile</a>
+            <a href="#horoscopo" class="mobile-link block px-4 py-2.5 rounded-xl font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-600">Horóscopo Diario</a>
+        </div>
+    </header>
+
+    <!-- ==================== SECCIÓN HERO / INICIO ==================== -->
+    <section id="inicio" class="hero-gradient text-white relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-72 h-72 bg-white/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-yellow-300/20 rounded-full blur-3xl translate-x-1/3 translate-y-1/3"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-24 relative z-10">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-10">
+                <div class="max-w-2xl text-center md:text-left">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-xs font-bold tracking-wider uppercase mb-5 shadow-sm">
+                        <i class="fa-solid fa-bolt text-yellow-300"></i> Transmisión Continua en Alta Calidad
+                    </span>
+                    <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-tight mb-5">
+                        Siente la mejor música en <span class="hero-impacto-title font-display font-extrabold">Impacto Musical</span>
+                    </h1>
+                    <p class="text-base sm:text-lg text-white/90 mb-8 max-w-xl mx-auto md:mx-0">
+                        Los éxitos del momento, clásicos inolvidables, noticias musicales, el tiempo en todo Chile y tu horóscopo diario en un solo lugar.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-4">
+                        <button onclick="togglePlay()" class="inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-white text-pink-600 font-display font-bold text-base shadow-xl hover:shadow-2xl hover:scale-105 transition-all">
+                            <i id="heroPlayIcon" class="fa-solid fa-play text-lg"></i>
+                            <span id="heroPlayText">Reproducir Radio</span>
+                        </button>
+                        <a href="#noticias" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white font-semibold transition-all">
+                            <i class="fa-regular fa-newspaper"></i> Ver Noticias
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Tarjeta decorativa flotante -->
+                <div class="hidden md:flex items-center justify-center animate-float">
+                    <div class="w-64 h-64 lg:w-72 lg:h-72 rounded-3xl bg-white/15 backdrop-blur-md border border-white/30 shadow-2xl flex flex-col items-center justify-center p-6 text-center">
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-yellow-300 to-pink-500 flex items-center justify-center shadow-lg mb-4">
+                            <i class="fa-solid fa-headphones-simple text-4xl text-white"></i>
+                        </div>
+                        <p class="font-display font-bold text-xl">¡Sube el Volumen!</p>
+                        <p class="text-sm text-white/85 mt-1">Conectando todo Chile con la mejor energía</p>
+                        <div class="flex items-end gap-1.5 h-6 mt-4">
+                            <div class="w-2 bg-yellow-300 rounded-full h-3 animate-pulse"></div>
+                            <div class="w-2 bg-white rounded-full h-6 animate-pulse" style="animation-delay:0.2s"></div>
+                            <div class="w-2 bg-cyan-300 rounded-full h-4 animate-pulse" style="animation-delay:0.4s"></div>
+                            <div class="w-2 bg-pink-200 rounded-full h-5 animate-pulse" style="animation-delay:0.1s"></div>
+                            <div class="w-2 bg-yellow-300 rounded-full h-3 animate-pulse" style="animation-delay:0.3s"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECCIÓN NOTICIAS MUSICALES ==================== -->
+    <section id="noticias" class="py-16 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100 text-pink-600 text-xs font-bold uppercase tracking-wider mb-2">
+                    <i class="fa-solid fa-fire"></i> Actualidad
+                </span>
+                <h2 class="font-display font-extrabold text-3xl md:text-4xl text-slate-900">
+                    Noticias Musicales
+                </h2>
+                <p class="text-slate-500 mt-1">Lo último de la escena nacional e internacional.</p>
+            </div>
+            <!-- Filtros -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="filterNews('todas')" class="news-filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-pink-600 text-white shadow-sm transition-all" data-filter="todas">Todas</button>
+                <button onclick="filterNews('Chile')" class="news-filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-600 hover:bg-pink-50 border border-slate-200 transition-all" data-filter="Chile">Chile</button>
+                <button onclick="filterNews('Internacional')" class="news-filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-600 hover:bg-pink-50 border border-slate-200 transition-all" data-filter="Internacional">Internacional</button>
+            </div>
+        </div>
+
+        <!-- Cuadrícula de Noticias -->
+        <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+    </section>
+
+    <!-- ==================== SECCIÓN EL TIEMPO EN CHILE ==================== -->
+    <section id="tiempo" class="py-16 md:py-20 bg-gradient-to-br from-cyan-50 via-sky-50 to-indigo-50 border-y border-cyan-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-100 text-cyan-700 text-xs font-bold uppercase tracking-wider mb-2">
+                    <i class="fa-solid fa-cloud-sun"></i> Pronóstico Nacional
+                </span>
+                <h2 class="font-display font-extrabold text-3xl md:text-4xl text-slate-900">
+                    El Tiempo en Chile
+                </h2>
+                <p class="text-slate-600 mt-2">Revisa las temperaturas y el estado del tiempo en las principales ciudades del país.</p>
+            </div>
+
+            <!-- Tarjetas de Ciudades -->
+            <div id="weatherGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+        </div>
+    </section>
+
+    <!-- ==================== SECCIÓN HORÓSCOPO DIARIO ==================== -->
+    <section id="horoscopo" class="py-16 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold uppercase tracking-wider mb-2">
+                <i class="fa-solid fa-star"></i> Energía Astral
+            </span>
+            <h2 class="font-display font-extrabold text-3xl md:text-4xl text-slate-900">
+                Horóscopo Diario
+            </h2>
+            <p class="text-slate-500 mt-2">Selecciona tu signo zodiacal para descubrir qué te deparan los astros hoy.</p>
+        </div>
+
+        <!-- Selector de los 12 Signos -->
+        <div id="zodiacGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 mb-8"></div>
+
+        <!-- Tarjeta de Predicción -->
+        <div id="horoscopeCard" class="bg-white rounded-3xl shadow-xl border border-purple-100 overflow-hidden transition-all duration-300">
+            <div class="bg-gradient-to-r from-purple-600 via-fuchsia-500 to-pink-500 p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4">
+                <div class="flex items-center gap-4 text-center sm:text-left">
+                    <div id="selectedSignIcon" class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-3xl shadow-inner">♈</div>
+                    <div>
+                        <h3 id="selectedSignName" class="font-display font-extrabold text-2xl sm:text-3xl">Aries</h3>
+                        <p id="selectedSignDate" class="text-white/85 text-sm font-medium">Elemento Fuego</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 backdrop-blur-sm rounded-2xl px-4 py-2 text-center">
+                        <span class="block text-[11px] uppercase tracking-wider text-white/80">Número</span>
+                        <span id="selectedSignNumber" class="font-display font-bold text-base">7</span>
+                    </div>
+                    <div class="bg-white/20 backdrop-blur-sm rounded-2xl px-4 py-2 text-center">
+                        <span class="block text-[11px] uppercase tracking-wider text-white/80">Color</span>
+                        <span id="selectedSignColor" class="font-display font-bold text-base">Rojo Coral</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-pink-50/70 rounded-2xl p-5 border border-pink-100">
+                    <div class="flex items-center gap-2 text-pink-600 font-display font-bold mb-2">
+                        <i class="fa-solid fa-heart"></i> Amor
+                    </div>
+                    <p id="horoscopeLove" class="text-slate-600 text-sm leading-relaxed"></p>
+                </div>
+                <div class="bg-amber-50/70 rounded-2xl p-5 border border-amber-100">
+                    <div class="flex items-center gap-2 text-amber-600 font-display font-bold mb-2">
+                        <i class="fa-solid fa-briefcase"></i> Trabajo y Estudios
+                    </div>
+                    <p id="horoscopeWork" class="text-slate-600 text-sm leading-relaxed"></p>
+                </div>
+                <div class="bg-emerald-50/70 rounded-2xl p-5 border border-emerald-100">
+                    <div class="flex items-center gap-2 text-emerald-600 font-display font-bold mb-2">
+                        <i class="fa-solid fa-clover"></i> Suerte y Energía
+                    </div>
+                    <p id="horoscopeLuck" class="text-slate-600 text-sm leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-slate-900 text-slate-400 py-10 text-center">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-display font-bold text-white text-lg mb-1">Radio Impacto Musical</p>
+            <p class="text-sm">Impacto Musical Chile. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL DE NOTICIA COMPLETA ==================== -->
+    <div id="newsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="relative h-56 sm:h-64 w-full">
+                <img id="modalImage" src="" alt="Noticia" class="w-full h-full object-cover">
+                <button onclick="closeNewsModal()" aria-label="Cerrar" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-900/60 hover:bg-slate-900 text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <span id="modalCategory" class="absolute bottom-4 left-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-pink-600 text-white shadow-md"></span>
+            </div>
+            <div class="p-6 sm:p-8">
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-400 mb-3">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span id="modalDate"></span>
+                </div>
+                <h3 id="modalTitle" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 leading-tight mb-4"></h3>
+                <div id="modalContent" class="text-slate-600 space-y-4 leading-relaxed text-sm sm:text-base"></div>
+                <div class="mt-8 pt-6 border-t border-slate-100 flex justify-end">
+                    <button onclick="closeNewsModal()" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all">
+                        Cerrar Noticia
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BARRA FIJA INFERIOR (REPRODUCTOR MINIMALISTA) ==================== -->
+    <div class="fixed bottom-0 inset-x-0 z-40 bg-gradient-to-r from-purple-700 via-pink-600 to-orange-500 text-white shadow-[0_-4px_20px_rgba(0,0,0,0.18)] border-t border-white/20">
+        <!-- Audio sin atributo crossorigin y sin parámetros extra -->
+        <audio id="radioStream" preload="none" src="https://streaming.viphosting.cl/8016/stream" playsinline></audio>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Izquierda: Play/Pause + Estado/Ecualizador -->
+            <div class="flex items-center gap-3 min-w-0">
+                <button id="barPlayBtn" onclick="togglePlay()" aria-label="Reproducir o Pausar" class="w-11 h-11 shrink-0 rounded-full bg-white text-pink-600 hover:scale-105 active:scale-95 transition-transform flex items-center justify-center shadow-lg">
+                    <i id="barPlayIcon" class="fa-solid fa-play text-lg ml-0.5"></i>
+                </button>
+
+                <div class="min-w-0 flex flex-col">
+                    <div class="flex items-center flex-wrap gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold uppercase tracking-wider shrink-0">
+                            <span id="liveDot" class="w-1.5 h-1.5 rounded-full bg-red-300"></span>
+                            <span id="liveBadgeText">Pausado</span>
+                        </span>
+                        <div id="eqContainer" class="hidden sm:flex items-end gap-0.5 h-3.5 paused">
+                            <div class="eq-bar bg-yellow-300"></div>
+                            <div class="eq-bar bg-white"></div>
+                            <div class="eq-bar bg-cyan-200"></div>
+                            <div class="eq-bar bg-white"></div>
+                        </div>
+                        <!-- Diagnóstico corto visible en caso de error -->
+                        <span id="diagText" class="hidden text-[11px] font-semibold bg-black/25 text-yellow-200 px-2 py-0.5 rounded-full"></span>
+                        <!-- Botón Reintentar -->
+                        <button id="retryBtn" onclick="retryStream()" class="hidden px-2.5 py-0.5 rounded-full bg-white text-pink-600 text-[10px] font-bold hover:bg-pink-50 transition-colors shadow-sm">
+                            Reintentar
+                        </button>
+                        <!-- Enlace discreto al stream directo -->
+                        <a id="directStreamLink" href="https://streaming.viphosting.cl/8016/stream" target="_blank" rel="noopener" class="hidden sm:inline text-[10px] font-semibold underline text-white/95 hover:text-yellow-200">
+                            Abrir audio directo
+                        </a>
+                    </div>
+                    <p id="playerStatusText" class="font-display font-semibold text-sm sm:text-base truncate">
+                        Radio Impacto Musical · En Vivo
+                    </p>
+                </div>
+            </div>
+
+            <!-- Derecha: Control de volumen / silencio -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button id="muteBtn" onclick="toggleMute()" aria-label="Silenciar o activar volumen" class="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors">
+                    <i id="volumeIcon" class="fa-solid fa-volume-high text-base"></i>
+                </button>
+                <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" oninput="setVolume(this.value)" aria-label="Volumen" class="w-20 sm:w-28">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- 1. REPRODUCTOR DE STREAMING ----------
+        const STREAM_URL = 'https://streaming.viphosting.cl/8016/stream';
+        const audio = document.getElementById('radioStream');
+        const barPlayIcon = document.getElementById('barPlayIcon');
+        const heroPlayIcon = document.getElementById('heroPlayIcon');
+        const heroPlayText = document.getElementById('heroPlayText');
+        const navBtnText = document.getElementById('navBtnText');
+        const eqContainer = document.getElementById('eqContainer');
+        const liveDot = document.getElementById('liveDot');
+        const liveBadgeText = document.getElementById('liveBadgeText');
+        const diagText = document.getElementById('diagText');
+        const playerStatusText = document.getElementById('playerStatusText');
+        const retryBtn = document.getElementById('retryBtn');
+        const directStreamLink = document.getElementById('directStreamLink');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeIcon = document.getElementById('volumeIcon');
+        const heroTitleEl = document.querySelector('.hero-impacto-title');
+
+        let isUserPlaying = false;
+        let isLiveConfirmed = false;
+        let retryTimer = null;
+        let connectInterval = null;
+        let connectSeconds = 0;
+        let retryAttempts = 0;
+        let hasErrorOrTimeout = false;
+        const MAX_AUTO_RETRIES = 3;
+        const CONNECT_TIMEOUT_MS = 6000;
+        let lastVolume = 0.85;
+        audio.volume = lastVolume;
+
+        function clearConnectTimers() {
+            if (retryTimer) {
+                clearTimeout(retryTimer);
+                retryTimer = null;
+            }
+            if (connectInterval) {
+                clearInterval(connectInterval);
+                connectInterval = null;
+            }
+        }
+
+        function startConnectCounter() {
+            if (connectInterval) {
+                clearInterval(connectInterval);
+            }
+            connectSeconds = 1;
+            liveBadgeText.textContent = `Conectando... ${connectSeconds}s`;
+            connectInterval = setInterval(() => {
+                if (!isUserPlaying || isLiveConfirmed) {
+                    clearInterval(connectInterval);
+                    connectInterval = null;
+                    return;
+                }
+                connectSeconds += 1;
+                liveBadgeText.textContent = `Conectando... ${connectSeconds}s`;
+            }, 1000);
+        }
+
+        function setLiveBeatState(active) {
+            if (heroTitleEl) {
+                heroTitleEl.classList.toggle('is-live-beat', active);
+            }
+        }
+
+        function setPlayerUI(state, diagnosis = '') {
+            diagText.classList.add('hidden');
+            diagText.textContent = '';
+
+            if (state === 'connecting') {
+                setLiveBeatState(false);
+                barPlayIcon.className = 'fa-solid fa-spinner fa-spin text-lg';
+                heroPlayIcon.className = 'fa-solid fa-spinner fa-spin text-lg';
+                heroPlayText.textContent = 'Conectando...';
+                navBtnText.textContent = 'Conectando...';
+                eqContainer.classList.add('paused');
+                liveDot.className = 'w-1.5 h-1.5 rounded-full bg-yellow-300 animate-pulse';
+                if (!connectInterval) {
+                    liveBadgeText.textContent = 'Conectando... 1s';
+                }
+                playerStatusText.textContent = 'Radio Impacto Musical · En Vivo';
+                retryBtn.classList.add('hidden');
+            } else if (state === 'playing') {
+                setLiveBeatState(true);
+                barPlayIcon.className = 'fa-solid fa-pause text-lg';
+                heroPlayIcon.className = 'fa-solid fa-pause text-lg';
+                heroPlayText.textContent = 'Pausar Radio';
+                navBtnText.textContent = 'En Vivo';
+                eqContainer.classList.remove('paused');
+                liveDot.className = 'w-1.5 h-1.5 rounded-full bg-green-300 animate-ping';
+                liveBadgeText.textContent = 'En Vivo';
+                playerStatusText.textContent = 'Radio Impacto Musical · En Vivo';
+                retryBtn.classList.add('hidden');
+            } else if (state === 'error') {
+                setLiveBeatState(false);
+                barPlayIcon.className = 'fa-solid fa-play text-lg ml-0.5';
+                heroPlayIcon.className = 'fa-solid fa-play text-lg';
+                heroPlayText.textContent = 'Reproducir Radio';
+                navBtnText.textContent = 'Escuchar Vivo';
+                eqContainer.classList.add('paused');
+                liveDot.className = 'w-1.5 h-1.5 rounded-full bg-red-300';
+                liveBadgeText.textContent = 'Sin conexión';
+                playerStatusText.textContent = 'Radio Impacto Musical · En Vivo';
+                if (diagnosis) {
+                    diagText.textContent = diagnosis;
+                    diagText.classList.remove('hidden');
+                }
+                retryBtn.classList.remove('hidden');
+            } else {
+                setLiveBeatState(false);
+                barPlayIcon.className = 'fa-solid fa-play text-lg ml-0.5';
+                heroPlayIcon.className = 'fa-solid fa-play text-lg';
+                heroPlayText.textContent = 'Reproducir Radio';
+                navBtnText.textContent = 'Escuchar Vivo';
+                eqContainer.classList.add('paused');
+                liveDot.className = 'w-1.5 h-1.5 rounded-full bg-red-300';
+                liveBadgeText.textContent = 'Pausado';
+                playerStatusText.textContent = 'Radio Impacto Musical · En Vivo';
+                retryBtn.classList.add('hidden');
+            }
+        }
+
+        function classifyMediaError(mediaError) {
+            if (!mediaError) return 'Error de red';
+            switch (mediaError.code) {
+                case MediaError.MEDIA_ERR_ABORTED:
+                    return 'Error de red';
+                case MediaError.MEDIA_ERR_NETWORK:
+                    return 'Error de red';
+                case MediaError.MEDIA_ERR_DECODE:
+                    return 'Stream no disponible';
+                case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
+                    return 'Stream no disponible';
+                default:
+                    return 'Error de red';
+            }
+        }
+
+        function scheduleBackoffRetry(reasonText) {
+            clearConnectTimers();
+            hasErrorOrTimeout = true;
+            if (!isUserPlaying) return;
+
+            if (retryAttempts < MAX_AUTO_RETRIES) {
+                const delayMs = Math.min(800 * Math.pow(2, retryAttempts), 5000);
+                retryAttempts += 1;
+                setPlayerUI('connecting');
+                retryTimer = setTimeout(() => {
+                    if (isUserPlaying) startPlayback(true);
+                }, delayMs);
+            } else {
+                setPlayerUI('error', reasonText || 'Stream no disponible');
+            }
+        }
+
+        function startPlayback(forceFresh = false) {
+            clearConnectTimers();
+            isUserPlaying = true;
+            isLiveConfirmed = false;
+            setPlayerUI('connecting');
+            startConnectCounter();
+
+            const currentVol = parseFloat(volumeSlider.value);
+            audio.volume = currentVol > 0 ? currentVol : lastVolume;
+            audio.muted = false;
+
+            // Solo llamar a audio.load() al reintentar o tras un error/timeout real
+            if (forceFresh) {
+                audio.pause();
+                audio.src = STREAM_URL;
+                audio.load();
+                hasErrorOrTimeout = false;
+            }
+
+            try {
+                const promise = audio.play();
+                if (promise && typeof promise.catch === 'function') {
+                    promise.catch((err) => {
+                        if (!isUserPlaying) return;
+                        if (err && err.name === 'NotAllowedError') {
+                            clearConnectTimers();
+                            isUserPlaying = false;
+                            setPlayerUI('error', 'Bloqueado por navegador');
+                            return;
+                        }
+                        scheduleBackoffRetry('Error de red');
+                    });
+                }
+            } catch (err) {
+                scheduleBackoffRetry('Error de red');
+            }
+
+            // Timeout de 6 segundos
+            retryTimer = setTimeout(() => {
+                if (isUserPlaying && !isLiveConfirmed) {
+                    scheduleBackoffRetry('Tiempo agotado');
+                }
+            }, CONNECT_TIMEOUT_MS);
+        }
+
+        function togglePlay() {
+            if (!isUserPlaying) {
+                retryAttempts = 0;
+                // Primer clic: llama directamente a audio.play() sin audio.load()
+                startPlayback(hasErrorOrTimeout);
+            } else {
+                clearConnectTimers();
+                isUserPlaying = false;
+                isLiveConfirmed = false;
+                retryAttempts = 0;
+                audio.pause();
+                setPlayerUI('paused');
+            }
+        }
+
+        function retryStream() {
+            retryAttempts = 0;
+            startPlayback(true);
+        }
+
+        audio.addEventListener('playing', () => {
+            if (!isUserPlaying) return;
+            clearConnectTimers();
+            isLiveConfirmed = true;
+            hasErrorOrTimeout = false;
+            retryAttempts = 0;
+            setPlayerUI('playing');
+        });
+
+        audio.addEventListener('waiting', () => {
+            if (isUserPlaying && !isLiveConfirmed) {
+                setPlayerUI('connecting');
+                if (!connectInterval) startConnectCounter();
+            }
+        });
+
+        audio.addEventListener('stalled', () => {
+            if (isUserPlaying && !isLiveConfirmed) {
+                scheduleBackoffRetry('Tiempo agotado');
+            }
+        });
+
+        audio.addEventListener('error', () => {
+            if (!isUserPlaying) return;
+            const reason = classifyMediaError(audio.error);
+            scheduleBackoffRetry(reason);
+        });
+
+        function setVolume(val) {
+            audio.volume = parseFloat(val);
+            if (audio.volume === 0) {
+                volumeIcon.className = 'fa-solid fa-volume-xmark text-base';
+            } else if (audio.volume < 0.5) {
+                volumeIcon.className = 'fa-solid fa-volume-low text-base';
+                lastVolume = audio.volume;
+            } else {
+                volumeIcon.className = 'fa-solid fa-volume-high text-base';
+                lastVolume = audio.volume;
+            }
+        }
+
+        function toggleMute() {
+            if (audio.volume > 0) {
+                lastVolume = audio.volume;
+                volumeSlider.value = 0;
+                setVolume(0);
+            } else {
+                const restore = lastVolume > 0 ? lastVolume : 0.7;
+                volumeSlider.value = restore;
+                setVolume(restore);
+            }
+        }
+
+        // Menú móvil
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // ---------- 2. NOTICIAS MUSICALES ----------
+        const newsData = [
+            {
+                id: 1,
+                category: 'Chile',
+                badgeColor: 'bg-pink-100 text-pink-700',
+                date: 'Temporada de verano',
+                title: 'Gran cierre de temporada de festivales musicales en Chile con artistas nacionales',
+                summary: 'Las principales ciudades del país se preparan para recibir conciertos al aire libre con lo mejor del pop, rock y cumbia chilena.',
+                image: 'https://placehold.co/600x360/ec4899/ffffff?text=Festivales+en+Chile',
+                content: [
+                    'Este verano promete ser uno de los más vibrantes para la música en vivo en todo el país. Desde el norte grande hasta la Patagonia, diversas municipalidades y productoras han confirmado carteleras cargadas de talento nacional.',
+                    'Bandas de rock clásico, exponentes de la nueva cumbia y voces femeninas del pop actual compartirán escenario en eventos masivos y gratuitos.',
+                    'Desde Radio Impacto Musical estaremos cubriendo cada detalle con entrevistas exclusivas y concursos para nuestros auditores.'
+                ]
+            },
+            {
+                id: 2,
+                category: 'Internacional',
+                badgeColor: 'bg-purple-100 text-purple-700',
+                date: 'Ranking global',
+                title: 'Los álbumes latinos más escuchados que marcaron el año en plataformas digitales',
+                summary: 'La música en español suma nuevos seguidores gracias a fusiones tropicales, pop urbano y baladas renovadas.',
+                image: 'https://placehold.co/600x360/8b5cf6/ffffff?text=Exitos+Latinos',
+                content: [
+                    'El cierre de temporada confirma el liderazgo indiscutido de los ritmos latinos en los rankings mundiales. Las colaboraciones entre artistas consagrados y nuevos talentos dominaron las listas.',
+                    'La nostalgia de décadas pasadas también jugó un papel clave, con múltiples reediciones y remixes que conquistaron tanto a los fanáticos de siempre como a las nuevas generaciones.',
+                    'Recuerda que los mejores hits rotan todos los días en nuestra programación en vivo.'
+                ]
+            },
+            {
+                id: 3,
+                category: 'Chile',
+                badgeColor: 'bg-orange-100 text-orange-700',
+                date: 'Escena regional',
+                title: 'Talento regional: nuevas bandas del centro y sur de Chile estrenan sus videoclips',
+                summary: 'Agrupaciones emergentes de Rancagua, Concepción y Temuco sorprenden con producciones audiovisuales de gran nivel.',
+                image: 'https://placehold.co/600x360/f97316/ffffff?text=Talento+Regional',
+                content: [
+                    'La escena independiente chilena vive un gran momento gracias a la autogestión y el uso de plataformas digitales que permiten llevar la música regional a todo el mundo.',
+                    'En Rancagua y Concepción, colectivos musicales han unido fuerzas para grabar sesiones en vivo en locaciones emblemáticas, destacando paisajes naturales y arquitectura local.',
+                    'Si tienes una banda o proyecto solista, envíanos tu material para que suene en Impacto Musical.'
+                ]
+            },
+            {
+                id: 4,
+                category: 'Internacional',
+                badgeColor: 'bg-cyan-100 text-cyan-700',
+                date: 'Próximas giras',
+                title: 'Giras mundiales confirmadas para Sudamérica durante el próximo semestre',
+                summary: 'Importantes bandas de rock anglo y leyendas del pop anunciaron fechas que incluyen paradas obligatorias en Santiago.',
+                image: 'https://placehold.co/600x360/06b6d4/ffffff?text=Giras+Mundiales',
+                content: [
+                    'Los fanáticos de la música en vivo ya comienzan a marcar los días en el calendario. Diversos estadios y recintos cerrados recibirán a estrellas internacionales en los próximos meses.',
+                    'Se espera que la venta de entradas tenga alta demanda por parte del público chileno, conocido mundialmente por su energía en cada recital.',
+                    'Mantente atento a nuestra señal para enterarte de todas las fechas confirmadas.'
+                ]
+            },
+            {
+                id: 5,
+                category: 'Chile',
+                badgeColor: 'bg-emerald-100 text-emerald-700',
+                date: 'Colección',
+                title: 'Clásicos de la música chilena vuelven en ediciones especiales de vinilo',
+                summary: 'Coleccionistas y amantes del sonido análogo celebran el relanzamiento de discos históricos remasterizados.',
+                image: 'https://placehold.co/600x360/10b981/ffffff?text=Vinilos+Chilenos',
+                content: [
+                    'El formato vinilo sigue sumando adeptos en Chile. Sellos discográficos locales anunciaron la reedición de obras maestras con portadas desplegables y fotografías inéditas.',
+                    'La remasterización ofrece una calidez y profundidad sonora que encanta tanto a veteranos como a jóvenes melómanos.'
+                ]
+            },
+            {
+                id: 6,
+                category: 'Internacional',
+                badgeColor: 'bg-rose-100 text-rose-700',
+                date: 'Especial festivo',
+                title: 'Especial de fin de año: las canciones más bailadas para celebrar en familia',
+                summary: 'Prepara tu lista para las fiestas con la selección definitiva de éxitos alegres y bailables.',
+                image: 'https://placehold.co/600x360/f43f5e/ffffff?text=Especial+Fiestas',
+                content: [
+                    'Se acerca el cierre de año y la música es el ingrediente principal en cada celebración. Desde cumbias infaltables hasta hits pop y disco de todos los tiempos.',
+                    'En Radio Impacto Musical prepararemos una programación especial sin interrupciones para que recibas el nuevo año con la mejor energía y alegría.'
+                ]
+            }
+        ];
+
+        function renderNews(filter = 'todas') {
+            const grid = document.getElementById('newsGrid');
+            const filtered = filter === 'todas' ? newsData : newsData.filter(n => n.category === filter);
+            grid.innerHTML = filtered.map(item => `
+                <article onclick="openNewsModal(${item.id})" class="group bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl border border-slate-100 transition-all duration-300 cursor-pointer flex flex-col hover:-translate-y-1">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm ${item.badgeColor}">
+                            ${item.category}
+                        </span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="flex items-center gap-2 text-xs text-slate-400 font-medium mb-2">
+                            <i class="fa-regular fa-calendar"></i>
+                            <span>${item.date}</span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-slate-900 group-hover:text-pink-600 transition-colors leading-snug mb-2">
+                            ${item.title}
+                        </h3>
+                        <p class="text-slate-500 text-sm mb-4 flex-1">
+                            ${item.summary}
+                        </p>
+                        <div class="inline-flex items-center gap-1.5 text-sm font-semibold text-pink-600">
+                            Leer más <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function filterNews(category) {
+            document.querySelectorAll('.news-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'news-filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-pink-600 text-white shadow-sm transition-all';
+                } else {
+                    btn.className = 'news-filter-btn px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-600 hover:bg-pink-50 border border-slate-200 transition-all';
+                }
+            });
+            renderNews(category);
+        }
+
+        function openNewsModal(id) {
+            const item = newsData.find(n => n.id === id);
+            if (!item) return;
+            document.getElementById('modalImage').src = item.image;
+            document.getElementById('modalCategory').textContent = item.category;
+            document.getElementById('modalDate').textContent = item.date;
+            document.getElementById('modalTitle').textContent = item.title;
+            document.getElementById('modalContent').innerHTML = item.content.map(p => `<p>${p}</p>`).join('');
+            const modal = document.getElementById('newsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeNewsModal() {
+            const modal = document.getElementById('newsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('newsModal').addEventListener('click', (e) => {
+            if (e.target.id === 'newsModal') closeNewsModal();
+        });
+
+        // ---------- 3. EL TIEMPO EN CHILE ----------
+        const weatherData = [
+            { city: 'Arica', temp: '24°', min: '19°', max: '26°', status: 'Soleado', icon: 'fa-sun', gradient: 'from-amber-400 to-orange-500' },
+            { city: 'La Serena', temp: '20°', min: '14°', max: '22°', status: 'Nublado parcial', icon: 'fa-cloud-sun', gradient: 'from-sky-400 to-cyan-500' },
+            { city: 'Valparaíso', temp: '19°', min: '13°', max: '21°', status: 'Brisa costera', icon: 'fa-wind', gradient: 'from-blue-400 to-cyan-600' },
+            { city: 'Santiago', temp: '29°', min: '14°', max: '32°', status: 'Despejado', icon: 'fa-sun', gradient: 'from-orange-400 to-rose-500' },
+            { city: 'Rancagua', temp: '28°', min: '13°', max: '31°', status: 'Soleado y cálido', icon: 'fa-sun', gradient: 'from-amber-500 to-pink-500' },
+            { city: 'Concepción', temp: '18°', min: '11°', max: '21°', status: 'Parcialmente nublado', icon: 'fa-cloud-sun', gradient: 'from-teal-400 to-blue-500' },
+            { city: 'Temuco', temp: '17°', min: '9°', max: '20°', status: 'Nubes dispersas', icon: 'fa-cloud', gradient: 'from-indigo-400 to-sky-500' },
+            { city: 'Puerto Montt', temp: '14°', min: '8°', max: '16°', status: 'Chubascos leves', icon: 'fa-cloud-rain', gradient: 'from-blue-500 to-indigo-600' },
+            { city: 'Punta Arenas', temp: '10°', min: '5°', max: '12°', status: 'Ventoso y fresco', icon: 'fa-cloud-sun-rain', gradient: 'from-slate-500 to-cyan-700' }
+        ];
+
+        function renderWeather() {
+            const grid = document.getElementById('weatherGrid');
+            grid.innerHTML = weatherData.map(w => `
+                <div class="bg-gradient-to-br ${w.gradient} rounded-2xl p-5 text-white shadow-md hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-bold text-lg leading-tight">${w.city}</h3>
+                            <p class="text-white/90 text-sm font-medium mt-0.5">${w.status}</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid ${w.icon}"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-end justify-between mt-4 pt-3 border-t border-white/20">
+                        <span class="font-display font-extrabold text-3xl leading-none">${w.temp}</span>
+                        <span class="text-xs font-semibold bg-white/20 px-3 py-1 rounded-full">
+                            Mínima ${w.min} · Máxima ${w.max}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ---------- 4. HORÓSCOPO DIARIO ----------
+        const zodiacData = [
+            { id: 'aries', name: 'Aries', symbol: '♈', date: 'Elemento Fuego', number: '7', color: 'Rojo Coral', love: 'Excelente jornada para expresar tus sentimientos con sinceridad. Una conversación espontánea acercará corazones.', work: 'Tu iniciativa destacará en una reunión o proyecto importante. Confía en tus ideas innovadoras.', luck: 'La energía astral te impulsa a tomar esa decisión pendiente. ¡Atrévete!' },
+            { id: 'tauro', name: 'Tauro', symbol: '♉', date: 'Elemento Tierra', number: '4', color: 'Verde Esmeralda', love: 'Busca momentos de calma y disfrute en pareja o con tus seres queridos. La estabilidad será tu mayor alegría.', work: 'Paso firme y constante: hoy verás frutos de un esfuerzo que vienes construyendo hace semanas.', luck: 'Mantente abierto a pequeños regalos inesperados o buenas noticias económicas.' },
+            { id: 'geminis', name: 'Géminis', symbol: '♊', date: 'Elemento Aire', number: '5', color: 'Amarillo Sol', love: 'Tu carisma estará por las nubes. Ideal para conocer personas nuevas o reavivar la chispa con humor.', work: 'Día muy favorable para acuerdos, entrevistas y trabajo en equipo. Tu comunicación fluye sin trabas.', luck: 'Un mensaje o llamada te traerá la respuesta que estabas esperando.' },
+            { id: 'cancer', name: 'Cáncer', symbol: '♋', date: 'Elemento Agua', number: '2', color: 'Blanco Perla', love: 'Escucha tu intuición. Un gesto tierno valdrá más que mil palabras para fortalecer tus vínculos.', work: 'Organiza tus prioridades antes de avanzar. Tu empatía ayudará a resolver un malentendido.', luck: 'Conecta con la música y tu espacio personal para recargar energías positivas.' },
+            { id: 'leo', name: 'Leo', symbol: '♌', date: 'Elemento Fuego', number: '1', color: 'Dorado', love: 'Brillas con luz propia y atraes miradas. Disfruta de la compañía y celebra los pequeños logros juntos.', work: 'Tu liderazgo natural será reconocido. Buen momento para proponer metas ambiciosas.', luck: 'La suerte acompaña tus proyectos creativos y todo lo que hagas con pasión.' },
+            { id: 'virgo', name: 'Virgo', symbol: '♍', date: 'Elemento Tierra', number: '6', color: 'Azul Marino', love: 'Deja de lado la autoexigencia y disfruta el presente. La sencillez traerá momentos inolvidables.', work: 'Tu atención al detalle evitará errores y te hará ganar la confianza de quienes te rodean.', luck: 'El orden en tu entorno atraerá claridad mental y nuevas oportunidades.' },
+            { id: 'libra', name: 'Libra', symbol: '♎', date: 'Elemento Aire', number: '9', color: 'Rosa Pastel', love: 'Armonía total en el plano afectivo. Buen día para planes románticos o salidas con amigos.', work: 'Tu capacidad de diálogo será clave para cerrar tratos justos y equilibrados.', luck: 'Sigue tu instinto estético; te cruzarás con inspiración en los lugares más simples.' },
+            { id: 'escorpio', name: 'Escorpio', symbol: '♏', date: 'Elemento Agua', number: '8', color: 'Burdeos', love: 'Emociones intensas y verdaderas. Es momento de dejar atrás el pasado y abrirte a nuevas experiencias.', work: 'Tu determinación te permitirá superar cualquier obstáculo con rapidez y astucia.', luck: 'Una corazonada acertada te dará ventaja en un asunto personal.' },
+            { id: 'sagitario', name: 'Sagitario', symbol: '♐', date: 'Elemento Fuego', number: '3', color: 'Púrpura', love: 'Aventura y risas aseguradas. Comparte tus sueños sin miedo con quien te hace feliz.', work: 'Excelente jornada para aprender algo nuevo, planificar viajes o expandir tus contactos.', luck: 'Tu optimismo contagioso atraerá coincidencias muy favorables.' },
+            { id: 'capricornio', name: 'Capricornio', symbol: '♑', date: 'Elemento Tierra', number: '10', color: 'Gris Plata', love: 'Demuestra tu afecto con hechos concretos. Alguien cercano valora profundamente tu lealtad.', work: 'Disciplina y enfoque te acercan a una meta importante. Sigue así sin apresurarte.', luck: 'Buen día para planificar tus finanzas y proyectar el próximo año.' },
+            { id: 'acuario', name: 'Acuario', symbol: '♒', date: 'Elemento Aire', number: '11', color: 'Turquesa', love: 'Valora tu independencia y la de los demás. La amistad será la base de grandes alegrías hoy.', work: 'Tus ideas originales sorprenderán gratamente. No temas proponer soluciones distintas.', luck: 'Un encuentro casual puede abrirte la puerta a una nueva oportunidad.' },
+            { id: 'piscis', name: 'Piscis', symbol: '♓', date: 'Elemento Agua', number: '12', color: 'Lavanda', love: 'Sensibilidad a flor de piel. Dedica tiempo a escuchar y dejarte querer sin reservas.', work: 'Tu creatividad estará en su punto máximo. Ideal para tareas artísticas o de servicio.', luck: 'La calma y la buena música serán tus mejores amuletos de hoy.' }
+        ];
+
+        function renderZodiacButtons(activeId = 'aries') {
+            const grid = document.getElementById('zodiacGrid');
+            grid.innerHTML = zodiacData.map(z => {
+                const isActive = z.id === activeId;
+                return `
+                    <button onclick="selectSign('${z.id}')" class="p-3 rounded-2xl border transition-all flex flex-col items-center gap-1 ${
+                        isActive
+                        ? 'bg-gradient-to-tr from-purple-600 to-pink-500 text-white border-transparent shadow-lg scale-105'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300 hover:bg-purple-50'
+                    }">
+                        <span class="text-2xl leading-none">${z.symbol}</span>
+                        <span class="font-display font-semibold text-xs sm:text-sm">${z.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectSign(id) {
+            const z = zodiacData.find(item => item.id === id);
+            if (!z) return;
+            renderZodiacButtons(id);
+            document.getElementById('selectedSignIcon').textContent = z.symbol;
+            document.getElementById('selectedSignName').textContent = z.name;
+            document.getElementById('selectedSignDate').textContent = z.date;
+            document.getElementById('selectedSignNumber').textContent = z.number;
+            document.getElementById('selectedSignColor').textContent = z.color;
+            document.getElementById('horoscopeLove').textContent = z.love;
+            document.getElementById('horoscopeWork').textContent = z.work;
+            document.getElementById('horoscopeLuck').textContent = z.luck;
+        }
+
+        // ---------- INICIALIZACIÓN ----------
+        window.addEventListener('DOMContentLoaded', () => {
+            renderNews('todas');
+            renderWeather();
+            selectSign('aries');
+        });
+    </script>
+</body>
+</html>
